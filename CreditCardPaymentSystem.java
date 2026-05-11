@@ -4,173 +4,388 @@ import java.awt.event.*;
 
 // Payment Interface
 interface Payment {
+
     void makePayment(double amount);
+
     String generateBill();
 }
 
 // CreditCard Class
 class CreditCard implements Payment {
 
-    private String cardHolder;
+    private String cardHolderName;
     private String cardNumber;
     private double balance;
     private double lastPayment;
 
-    public CreditCard(String cardHolder,
+    // Constructor
+    public CreditCard(String cardHolderName,
                       String cardNumber,
                       double balance) {
 
-        this.cardHolder = cardHolder;
+        this.cardHolderName = cardHolderName;
         this.cardNumber = cardNumber;
         this.balance = balance;
+        this.lastPayment = 0;
     }
 
+    // Card Validation
+    private boolean validateCard() {
+
+        return cardNumber.matches("\\d{16}");
+    }
+
+    // Make Payment
     @Override
     public void makePayment(double amount) {
 
+        if (!validateCard()) {
+
+            throw new IllegalArgumentException(
+                    "Invalid Credit Card Number! Enter 16 digits.");
+        }
+
         if (amount <= 0) {
 
-            JOptionPane.showMessageDialog(null,
-                    "Invalid Amount!");
-            return;
+            throw new IllegalArgumentException(
+                    "Payment amount must be greater than 0.");
         }
 
         if (amount > balance) {
 
-            JOptionPane.showMessageDialog(null,
-                    "Insufficient Balance!");
-            return;
+            throw new IllegalArgumentException(
+                    "Insufficient balance!");
         }
 
-        balance = balance - amount;
+        balance -= amount;
         lastPayment = amount;
-
-        JOptionPane.showMessageDialog(null,
-                "Payment Successful!");
     }
 
+    // Generate Bill
     @Override
     public String generateBill() {
 
-        return "===== CREDIT CARD BILL =====\n"
-                + "Card Holder : " + cardHolder + "\n"
-                + "Card Number : " + cardNumber + "\n"
-                + "Last Payment : ₹" + lastPayment + "\n"
-                + "Remaining Balance : ₹" + balance;
+        String hiddenNumber = "Invalid Card";
+
+        // Safe substring
+        if (cardNumber != null && cardNumber.length() >= 4) {
+
+            hiddenNumber =
+                    "**** **** **** "
+                            + cardNumber.substring(
+                            cardNumber.length() - 4);
+        }
+
+        return "\n========== CREDIT CARD BILL ==========\n"
+                + "\nCard Holder : " + cardHolderName
+                + "\nCard Number : " + hiddenNumber
+                + "\nLast Payment : Rs. " + lastPayment
+                + "\nRemaining Balance : Rs. " + balance
+                + "\n\n======================================";
     }
 }
 
-// GUI Class
-public class CreditCardPaymentSystem extends JFrame
+// Main GUI Class
+public class CreditCardPaymentSystem
+        extends JFrame
         implements ActionListener {
 
-    JLabel l1, l2, l3, l4;
-    JTextField t1, t2, t3, t4;
-    JButton payButton, billButton;
+    JLabel lblTitle, lblName,
+            lblCard, lblBalance, lblAmount;
+
+    JTextField txtName,
+            txtCard,
+            txtBalance,
+            txtAmount;
+
+    JButton btnPay, btnBill;
+
     JTextArea area;
 
     CreditCard card;
 
+    // Constructor
     CreditCardPaymentSystem() {
 
+        // Window Settings
         setTitle("Credit Card Payment System");
-
-        setSize(500, 500);
-
+        setSize(650, 600);
         setLayout(null);
 
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        setDefaultCloseOperation(
+                JFrame.EXIT_ON_CLOSE);
+
+        // Background Color
+        getContentPane().setBackground(
+                new Color(240, 248, 255));
+
+        // Title
+        lblTitle = new JLabel(
+                "CREDIT CARD PAYMENT SYSTEM");
+
+        lblTitle.setFont(
+                new Font("Arial",
+                        Font.BOLD,
+                        24));
+
+        lblTitle.setForeground(
+                new Color(0, 51, 102));
+
+        lblTitle.setBounds(
+                120,
+                20,
+                400,
+                40);
+
+        add(lblTitle);
+
+        // Fonts
+        Font labelFont =
+                new Font("Arial",
+                        Font.BOLD,
+                        16);
+
+        Font textFont =
+                new Font("Arial",
+                        Font.PLAIN,
+                        15);
 
         // Labels
-        l1 = new JLabel("Card Holder Name");
-        l1.setBounds(50, 30, 150, 30);
-        add(l1);
+        lblName = new JLabel(
+                "Card Holder Name");
 
-        l2 = new JLabel("Card Number");
-        l2.setBounds(50, 80, 150, 30);
-        add(l2);
+        lblName.setFont(labelFont);
 
-        l3 = new JLabel("Initial Balance");
-        l3.setBounds(50, 130, 150, 30);
-        add(l3);
+        lblName.setBounds(
+                50,
+                100,
+                180,
+                30);
 
-        l4 = new JLabel("Payment Amount");
-        l4.setBounds(50, 180, 150, 30);
-        add(l4);
+        add(lblName);
+
+        lblCard = new JLabel(
+                "Card Number");
+
+        lblCard.setFont(labelFont);
+
+        lblCard.setBounds(
+                50,
+                150,
+                180,
+                30);
+
+        add(lblCard);
+
+        lblBalance = new JLabel(
+                "Initial Balance");
+
+        lblBalance.setFont(labelFont);
+
+        lblBalance.setBounds(
+                50,
+                200,
+                180,
+                30);
+
+        add(lblBalance);
+
+        lblAmount = new JLabel(
+                "Payment Amount");
+
+        lblAmount.setFont(labelFont);
+
+        lblAmount.setBounds(
+                50,
+                250,
+                180,
+                30);
+
+        add(lblAmount);
 
         // Text Fields
-        t1 = new JTextField();
-        t1.setBounds(220, 30, 180, 30);
-        add(t1);
+        txtName = new JTextField();
 
-        t2 = new JTextField();
-        t2.setBounds(220, 80, 180, 30);
-        add(t2);
+        txtName.setFont(textFont);
 
-        t3 = new JTextField();
-        t3.setBounds(220, 130, 180, 30);
-        add(t3);
+        txtName.setBounds(
+                250,
+                100,
+                300,
+                35);
 
-        t4 = new JTextField();
-        t4.setBounds(220, 180, 180, 30);
-        add(t4);
+        add(txtName);
+
+        txtCard = new JTextField();
+
+        txtCard.setFont(textFont);
+
+        txtCard.setBounds(
+                250,
+                150,
+                300,
+                35);
+
+        add(txtCard);
+
+        txtBalance = new JTextField();
+
+        txtBalance.setFont(textFont);
+
+        txtBalance.setBounds(
+                250,
+                200,
+                300,
+                35);
+
+        add(txtBalance);
+
+        txtAmount = new JTextField();
+
+        txtAmount.setFont(textFont);
+
+        txtAmount.setBounds(
+                250,
+                250,
+                300,
+                35);
+
+        add(txtAmount);
 
         // Buttons
-        payButton = new JButton("Make Payment");
-        payButton.setBounds(50, 250, 150, 40);
-        add(payButton);
+        btnPay = new JButton(
+                "Make Payment");
 
-        billButton = new JButton("Generate Bill");
-        billButton.setBounds(230, 250, 150, 40);
-        add(billButton);
+        btnPay.setBounds(
+                120,
+                320,
+                170,
+                45);
+
+        btnPay.setBackground(
+                new Color(0, 102, 204));
+
+        btnPay.setForeground(
+                Color.WHITE);
+
+        btnPay.setFont(
+                new Font("Arial",
+                        Font.BOLD,
+                        15));
+
+        add(btnPay);
+
+        btnBill = new JButton(
+                "Generate Bill");
+
+        btnBill.setBounds(
+                330,
+                320,
+                170,
+                45);
+
+        btnBill.setBackground(
+                new Color(0, 153, 76));
+
+        btnBill.setForeground(
+                Color.WHITE);
+
+        btnBill.setFont(
+                new Font("Arial",
+                        Font.BOLD,
+                        15));
+
+        add(btnBill);
 
         // Text Area
         area = new JTextArea();
-        area.setBounds(50, 320, 350, 100);
-        add(area);
+
+        area.setEditable(false);
+
+        area.setFont(
+                new Font("Monospaced",
+                        Font.PLAIN,
+                        16));
+
+        area.setBackground(
+                Color.WHITE);
+
+        JScrollPane pane =
+                new JScrollPane(area);
+
+        pane.setBounds(
+                50,
+                400,
+                540,
+                120);
+
+        add(pane);
 
         // Button Actions
-        payButton.addActionListener(this);
-        billButton.addActionListener(this);
+        btnPay.addActionListener(this);
+        btnBill.addActionListener(this);
 
         setVisible(true);
     }
 
+    // Action Events
     @Override
     public void actionPerformed(ActionEvent e) {
 
         try {
 
-            String name = t1.getText();
-            String number = t2.getText();
+            String name =
+                    txtName.getText();
+
+            String number =
+                    txtCard.getText();
 
             double balance =
-                    Double.parseDouble(t3.getText());
+                    Double.parseDouble(
+                            txtBalance.getText());
 
-            double payment =
-                    Double.parseDouble(t4.getText());
+            double amount =
+                    Double.parseDouble(
+                            txtAmount.getText());
 
-            card = new CreditCard(name,
-                    number,
-                    balance);
+            // Create card object once
+            if (card == null) {
 
-            if (e.getSource() == payButton) {
-
-                card.makePayment(payment);
+                card = new CreditCard(
+                        name,
+                        number,
+                        balance);
             }
 
-            if (e.getSource() == billButton) {
+            // Make Payment
+            if (e.getSource() == btnPay) {
 
-                area.setText(card.generateBill());
+                card.makePayment(amount);
+
+                area.setText(
+                        "Payment Successful!\n\n"
+                                + "Paid Amount : ₹"
+                                + amount);
+            }
+
+            // Generate Bill
+            if (e.getSource() == btnBill) {
+
+                area.setText(
+                        card.generateBill());
             }
 
         } catch (Exception ex) {
 
-            JOptionPane.showMessageDialog(null,
-                    "Please Enter Valid Data!");
+            area.setText(
+                    "Error : "
+                            + ex.getMessage());
         }
     }
 
+    // Main Method
     public static void main(String[] args) {
 
         new CreditCardPaymentSystem();
